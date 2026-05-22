@@ -124,7 +124,7 @@ async function join() {
 
 function syncFromStorage() {
   if (!root || !strokesList) return;
-  strokes = strokesList.toImmutable();
+  strokes = liveListToArray(strokesList);
   currentTurnIndex = Number(root.get("currentTurnIndex")) || 0;
   strokeCountEl.textContent = strokes.length;
   refreshPlayers();
@@ -311,7 +311,9 @@ clearBtn.addEventListener("click", () => {
   if (!strokesList || !room) return;
   if (!confirm("Clear everything?")) return;
 
-  strokesList.clear();
+  while (strokesList.length > 0) {
+    strokesList.delete(strokesList.length - 1);
+  }
   activeStroke = null;
   didStroke = false;
   room.broadcastEvent({ type: "stroke_cancel" });
@@ -374,4 +376,12 @@ function escapeHtml(value) {
     '"': "&quot;",
     "'": "&#39;",
   })[char]);
+}
+
+function liveListToArray(list) {
+  const items = [];
+  for (let index = 0; index < list.length; index += 1) {
+    items.push(list.get(index));
+  }
+  return items;
 }
